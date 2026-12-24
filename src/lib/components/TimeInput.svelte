@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { t } from '$lib/i18n/index.svelte';
+
   type Props = {
     hour: string;
     minute: string;
@@ -25,7 +27,7 @@
     if (canSubmit) onsubmit();
   }}
 >
-  <label class="sr-only" for="hour-input">Hour</label>
+  <label class="sr-only" for="hour-input">{t('common.hour')}</label>
   <input
     id="hour-input"
     class={field}
@@ -38,7 +40,7 @@
     {disabled}
   />
   <span class="text-4xl font-semibold text-ink/50 sm:text-5xl">:</span>
-  <label class="sr-only" for="minute-input">Minute</label>
+  <label class="sr-only" for="minute-input">{t('common.minute')}</label>
   <input
     id="minute-input"
     class={field}
@@ -57,6 +59,6 @@
            focus-visible:outline-orange disabled:opacity-40"
     disabled={!canSubmit}
   >
-    Check
+    {t('input.check')}
   </button>
 </form>

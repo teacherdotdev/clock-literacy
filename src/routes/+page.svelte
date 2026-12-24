@@ -4,12 +4,34 @@
   import Header from "$lib/components/Header.svelte";
   import ClockFace from "$lib/components/ClockFace.svelte";
   import Seo from "$lib/components/Seo.svelte";
+  import { t } from "$lib/i18n/index.svelte";
+
+  const levels = [
+    {
+      id: "easy",
+      nameKey: "level.easy.name",
+      detailKey: "level.easy.detail",
+      minute: 0,
+      hour: 2,
+    },
+    {
+      id: "medium",
+      nameKey: "level.medium.name",
+      detailKey: "level.medium.detail",
+      minute: 30,
+      hour: 3,
+    },
+    {
+      id: "hard",
+      nameKey: "level.hard.name",
+      detailKey: "level.hard.detail",
+      minute: 12,
+      hour: 2,
+    },
+  ] as const;
 </script>
 
-<Seo
-  title="Practice Reading an Analog Clock — Clock Literacy"
-  description="Build confidence reading analog clocks with focused, self-paced practice."
-/>
+<Seo title={t("home.pageTitle")} description={t("home.pageDescription")} />
 
 <main
   class="relative min-h-screen overflow-hidden bg-cream px-5 py-5 sm:px-8 lg:px-12"
@@ -38,13 +60,13 @@
         <h1
           class="max-w-3xl text-[clamp(2.8rem,11.5vw,3.5rem)] leading-[0.94] font-semibold tracking-[-0.04em] text-ink sm:text-[clamp(3.5rem,7vw,6.7rem)] sm:leading-[0.92] sm:tracking-[-0.045em]"
         >
-          <span class="block">Practice Reading</span>
-          <span class="block">an Analog Clock.</span>
+          <span class="block">{t("home.titleLine1")}</span>
+          <span class="block">{t("home.titleLine2")}</span>
         </h1>
         <p
           class="mt-5 max-w-lg text-lg leading-relaxed text-ink/68 sm:mt-8 sm:text-xl"
         >
-          Choose a level and get started.
+          {t("home.lede")}
         </p>
 
         <div class="mt-5 sm:mt-9">
@@ -52,7 +74,7 @@
             href={resolve("/practice")}
             class="group inline-flex min-h-14 items-center gap-4 rounded-full bg-ink px-7 py-4 text-base font-bold text-white shadow-[0_12px_30px_rgba(23,37,44,0.18)] transition hover:-translate-y-0.5 hover:bg-orange focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-orange"
           >
-            Start practicing
+            {t("common.startPracticing")}
             <span
               class="grid size-7 place-items-center rounded-full bg-white/15 transition-transform group-hover:translate-x-1"
               aria-hidden="true">→</span
@@ -63,7 +85,7 @@
 
       <div
         class="relative mx-auto w-full max-w-[560px] lg:ml-auto"
-        aria-label="An analog clock face showing ten past ten"
+        aria-label={t("home.clockLabel")}
       >
         <div
           class="absolute -inset-7 rounded-full border-2 border-dashed border-ink/20 sm:-inset-10"
@@ -71,7 +93,7 @@
         <div
           class="absolute -top-6 -right-2 rotate-6 rounded-full bg-orange px-4 py-2 text-xs font-bold tracking-wide text-white uppercase shadow-lg sm:right-4"
         >
-          Take your time
+          {t("home.badge")}
         </div>
 
         <div
@@ -93,12 +115,12 @@
           id="how-it-works"
           class="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl"
         >
-          Three levels of difficulty
+          {t("home.levelsTitle")}
         </h2>
       </div>
 
       <ol class="mt-10 grid gap-4 md:grid-cols-3">
-        {#each [{ level: "Easy", detail: "The clock only shows quarter hours.", minute: 0, hour: 2 }, { level: "Medium", detail: "The clock only shows times on five-minute marks.", minute: 30, hour: 3 }, { level: "Hard", detail: "The clock can show any time.", minute: 12, hour: 2 }] as item (item.level)}
+        {#each levels as item (item.id)}
           <li
             class="relative flex items-center gap-5 rounded-3xl border border-ink/12 bg-white/45 p-5 sm:p-6 md:flex-col md:text-center"
           >
@@ -106,8 +128,8 @@
               <ClockFace time={{ hour: item.hour, minute: item.minute }} />
             </div>
             <div>
-              <h3 class="text-lg font-bold">{item.level}</h3>
-              <p class="mt-1 text-sm text-ink/55">{item.detail}</p>
+              <h3 class="text-lg font-bold">{t(item.nameKey)}</h3>
+              <p class="mt-1 text-sm text-ink/55">{t(item.detailKey)}</p>
             </div>
           </li>
         {/each}
@@ -119,10 +141,9 @@
         <div class="flex gap-4">
           <span class="text-2xl text-orange" aria-hidden="true">↔</span>
           <div>
-            <h3 class="font-bold">Two kinds of questions</h3>
+            <h3 class="font-bold">{t("home.questionsTitle")}</h3>
             <p class="mt-1 text-sm leading-relaxed text-ink/55">
-              Students enter the time shown on a clock, or choose the clock face
-              that matches a given time.
+              {t("home.questionsBody")}
             </p>
           </div>
         </div>
@@ -140,9 +161,9 @@
             />
           </svg>
           <div>
-            <h3 class="font-bold">Save or print a report</h3>
+            <h3 class="font-bold">{t("home.reportTitle")}</h3>
             <p class="mt-1 text-sm leading-relaxed text-ink/55">
-              Save the Practice Report as a PDF to upload or email to a teacher.
+              {t("home.reportBody")}
             </p>
           </div>
         </div>

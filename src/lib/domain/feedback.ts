@@ -1,3 +1,4 @@
+import { t } from "$lib/i18n/index.svelte";
 import { hourSlip, swappedHands } from "./distractors";
 import { formatTime, sameTime } from "./time";
 import type { ClockTime, DistractorKind, Level } from "./types";
@@ -32,30 +33,43 @@ function nextHour(hour: number): number {
 
 /** Explain the relevant hands using the numbers on this Question's Clock Face. */
 export function explain(kind: DistractorKind | null, time: ClockTime): string {
-  const answer = `The time is ${formatTime(time)}.`;
+  const answer = t("feedback.answer", { time: formatTime(time) });
   const hourAdvice =
     time.minute === 0
-      ? `The short hand points to ${time.hour}, so the hour is ${time.hour}.`
-      : `The short hand is between ${time.hour} and ${nextHour(time.hour)}. It has passed ${time.hour}, so the hour is still ${time.hour}.`;
+      ? t("feedback.hourExact", { hour: time.hour })
+      : t("feedback.hourBetween", {
+          hour: time.hour,
+          next: nextHour(time.hour),
+        });
 
   let minuteAdvice: string;
   if (time.minute === 0) {
-    minuteAdvice = "The long minute hand points to 12. That means 00 minutes.";
+    minuteAdvice = t("feedback.minuteZero");
   } else if (time.minute % 5 === 0) {
-    minuteAdvice = `The long minute hand points to ${time.minute / 5}. Each number is 5 minutes, so count by fives from 12 to get ${time.minute} minutes.`;
+    minuteAdvice = t("feedback.minuteFives", {
+      number: time.minute / 5,
+      minute: time.minute,
+    });
   } else {
     const wholeFives = Math.floor(time.minute / 5);
     const ticks = time.minute % 5;
     const startNumber = wholeFives === 0 ? 12 : wholeFives;
-    minuteAdvice = `The long minute hand is ${ticks} small ${ticks === 1 ? "tick" : "ticks"} past ${startNumber}. Start at ${wholeFives * 5} minutes and count the small ticks: add ${ticks} to get ${time.minute} minutes.`;
+    minuteAdvice = t("feedback.minuteTicks", {
+      ticks,
+      tickLabel: t(ticks === 1 ? "feedback.tick" : "feedback.ticks"),
+      start: startNumber,
+      base: wholeFives * 5,
+      minute: time.minute,
+    });
   }
 
-  if (kind === "hour-slip") return `${hourAdvice} ${answer}`;
+  const values = { hourAdvice, minuteAdvice, answer };
+  if (kind === "hour-slip") return t("feedback.hourOnly", values);
   if (kind === "swapped-hands") {
-    return `The short hand shows the hour; the long hand shows the minutes. ${hourAdvice} ${minuteAdvice} ${answer}`;
+    return t("feedback.swappedHands", values);
   }
   if (kind === "hour-and-minute" || kind === null) {
-    return `${hourAdvice} ${minuteAdvice} ${answer}`;
+    return t("feedback.hourAndMinute", values);
   }
-  return `${minuteAdvice} ${answer}`;
+  return t("feedback.minuteOnly", values);
 }

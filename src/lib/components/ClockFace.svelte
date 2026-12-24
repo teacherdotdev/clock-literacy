@@ -2,6 +2,7 @@
   import { formatTime } from "$lib/domain/time";
   import { handAngles } from "$lib/domain/angles";
   import type { ClockTime } from "$lib/domain/types";
+  import { t } from "$lib/i18n/index.svelte";
 
   type Props = {
     time: ClockTime;
@@ -69,8 +70,8 @@
     const next = (at.hour % 12) + 1;
     const hourHand =
       at.minute === 0
-        ? `The hour hand points at the ${at.hour}.`
-        : `The hour hand is between the ${at.hour} and the ${next}.`;
+        ? t("clock.hourExact", { hour: at.hour })
+        : t("clock.hourBetween", { hour: at.hour, next });
 
     const before =
       Math.floor(at.minute / 5) === 0 ? 12 : Math.floor(at.minute / 5);
@@ -78,10 +79,28 @@
       Math.ceil(at.minute / 5) === 0 ? 12 : Math.ceil(at.minute / 5);
     const minuteHand =
       at.minute % 5 === 0
-        ? `The minute hand points at the ${at.minute === 0 ? 12 : at.minute / 5}.`
-        : `The minute hand is between the ${before} and the ${after}.`;
+        ? t("clock.minuteExact", {
+            number: at.minute === 0 ? 12 : at.minute / 5,
+          })
+        : t("clock.minuteBetween", { before, after });
 
-    return `An analog clock. ${hourHand} ${minuteHand}`;
+    return t("clock.description", { hourHand, minuteHand });
+  }
+
+  function label(): string {
+    if (!comparison) return describe(time);
+    return t("clock.comparison", {
+      answer: formatTime(comparison),
+      time: formatTime(time),
+      hourResult: t(
+        comparison.hour === time.hour ? "common.correct" : "common.incorrect",
+      ),
+      minuteResult: t(
+        comparison.minute === time.minute
+          ? "common.correct"
+          : "common.incorrect",
+      ),
+    });
   }
 </script>
 
@@ -89,9 +108,7 @@
   viewBox="0 0 200 200"
   class="block h-auto w-full"
   role="img"
-  aria-label={comparison
-    ? `Your answer: ${formatTime(comparison)}. Correct time: ${formatTime(time)}. Hour ${comparison.hour === time.hour ? "correct" : "incorrect"}. Minutes ${comparison.minute === time.minute ? "correct" : "incorrect"}. Colored hands show your answer; black hands show the correct positions.`
-    : describe(time)}
+  aria-label={label()}
 >
   <circle
     cx="100"
